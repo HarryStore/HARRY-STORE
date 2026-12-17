@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HARRY STORE - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #07090f;
+            --card-dark: #0d111a;
+            --sidebar-dark: #0a0d14;
+            --text-main: #ffffff;
+            --text-dim: #7c879c;
+            --neon-pink: #ff2a5f;
+            --neon-cyan: #00e5ff;
+            --neon-purple: #a855f7;
+            --neon-green: #00e676;
+            --neon-amber: #ffaa00;
+            --neon-blue: #3b82f6;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+
+        /* Store Splash Animation */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: #030508;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease;
+            gap: 16px;
+        }
+
+        .splash-brand {
+            font-size: 2.1rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: splashPop 0.9s ease-out forwards;
+        }
+
+        .splash-brand .brand-first {
+            color: #ffffff;
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+        }
+
+        .splash-brand .brand-second {
+            color: #00e5ff;
+            text-shadow: 0 0 22px rgba(0, 229, 255, 0.85), 0 0 42px rgba(0, 229, 255, 0.4);
+        }
+
+        .splash-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: rgba(12, 22, 28, 0.9);
+            border: 1px solid rgba(0, 230, 118, 0.25);
+            box-shadow: 0 0 18px rgba(0, 230, 118, 0.12);
+            font-size: 0.85rem;
+            color: #d1fae5;
+            letter-spacing: 0.5px;
+            animation: pillFade 0.8s ease-in-out infinite alternate;
+        }
+
+        .splash-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00e676;
+            box-shadow: 0 0 10px #00e676;
+        }
+
+        @keyframes splashPop {
+            0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes pillFade {
+            0% { opacity: 0.75; transform: scale(0.99); }
+            100% { opacity: 1; transform: scale(1.02); }
+        }
+
+        /* Sidebar Menu */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 270px;
+            height: 100%;
+            background: var(--sidebar-dark);
+            border-right: 1px solid var(--border-subtle);
+            z-index: 1200;
+            transition: left 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 1.2rem;
+        }
+
+        .sidebar.open {
+            left: 0;
+        }
+
+        .sidebar-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #3b82f6, #00e5ff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-title span {
+            color: var(--neon-cyan);
+            display: block;
+        }
+
+        .close-sidebar {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-dim);
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .menu-label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            letter-spacing: 1.2px;
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-list li {
+            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #b4bed0;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-list li i {
+            width: 18px;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .nav-list li:hover, .nav-list li.active {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tg-btn-sidebar {
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.4);
+            color: var(--neon-cyan);
+            padding: 0.7rem;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.5rem;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1100;
+            display: none;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Top Navbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: rgba(13, 17, 26, 0.95);
+            border-bottom: 1px solid var(--border-subtle);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            backdrop-filter: blur(8px);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hamburger {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-subtle);
+            color: #fff;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .pill-btn {
+            padding: 0.42rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-transform: uppercase;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .pill-tutorial {
+            background: #e11d48;
+            box-shadow: 0 0 12px rgba(225, 29, 72, 0.45);
+        }
+
+        .pill-whatsapp {
+            background: #16a34a;
+            box-shadow: 0 0 12px rgba(22, 163, 74, 0.45);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-subtle);
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Glowing Cards */
+        .balance-card {
+            background: var(--card-dark);
+            border: 1px solid rgba(255, 42, 95, 0.45);
+            box-shadow: 0 0 22px rgba(255, 42, 95, 0.14), inset 0 0 15px rgba(255, 42, 95, 0.05);
+            border-radius: 16px;
+            padding: 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+      .balance-label {
+            font-size: 0.72rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .balance-value {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--neon-pink);
+            text-shadow: 0 0 15px rgba(255, 42, 95, 0.5);
+            margin: 4px 0 8px 0;
+        }
+
+        .role-row {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-badge {
+            background: rgba(0, 230, 118, 0.12);
+            border: 1px solid rgba(0, 230, 118, 0.4);
+            color: var(--neon-green);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        .wallet-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(255, 42, 95, 0.12);
+            border: 1px solid rgba(255, 42, 95, 0.35);
+            color: var(--neon-pink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        /* Priority Notice Box */
+        .notice-card {
+            background: var(--card-dark);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.1);
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .notice-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #d8b4fe;
+            line-height: 1.35;
+        }
+
+        .notice-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(168, 85, 247, 0.15);
+            color: var(--neon-purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .active-badge {
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid var(--neon-purple);
+            color: #e9d5ff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        /* Community Banner */
+        .community-card {
+            background: var(--card-dark);
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            box-shadow: 0 0 24px rgba(168, 85, 247, 0.15);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .community-card h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .community-card p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            line-height: 1.4;
+            margin-bottom: 1rem;
+        }
+
+        .tg-join-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 10px;
+            background: rgba(168, 85, 247, 0.14);
+            border: 1px solid var(--neon-purple);
+            color: #e9d5ff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            text-decoration: none;
+            letter-spacing: 0.8px;
+        }
+
+        /* 2x2 Stats Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.85rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .stat-tile {
+            background: var(--card-dark);
+            border-radius: 16px;
+            padding: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 118px;
+        }
+
+        .tile-blue {
+            border: 1px solid rgba(59, 130, 246, 0.45);
+            box-shadow: 0 0 18px rgba(59, 130, 246, 0.1);
+        }
+
+        .tile-amber {
+            border: 1px solid rgba(255, 170, 0, 0.45);
+            box-shadow: 0 0 18px rgba(255, 170, 0, 0.1);
+        }
+
+        .tile-cyan {
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.1);
+        }
+
+        .tile-green {
+            border: 1px solid rgba(0, 230, 118, 0.45);
+            box-shadow: 0 0 18px rgba(0, 230, 118, 0.1);
+        }
+
+        .tile-pink {
+            border: 1px solid rgba(255, 42, 95, 0.45);
+            box-shadow: 0 0 18px rgba(255, 42, 95, 0.1);
+        }
+
+        .tile-purple {
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            box-shadow: 0 0 18px rgba(168, 85, 247, 0.1);
+        }
+
+        .stat-big {
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: #fff;
+        }
+
+        .stat-sub {
+            font-size: 0.68rem;
+            color: var(--text-dim);
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            margin-top: 2px;
+        }
+
+        .stat-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            margin-top: 12px;
+            text-transform: uppercase;
+        }
+
+        /* Quick Action Tiles */
+        .action-tile {
+            background: var(--card-dark);
+            border-radius: 16px;
+            padding: 1.4rem 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .action-tile:active {
+            transform: scale(0.97);
+        }
+
+        .action-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .action-title {
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: #e2e8f0;
+            text-transform: uppercase;
+        }
+
+        .full-action-tile {
+            width: 100%;
+            margin-top: 0.1rem;
+        }
+
+        /* Buy Key Store Cards */
+        .product-card {
+            background: var(--card-dark);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            border-radius: 14px;
+            padding: 1rem;
+            margin-bottom: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-card h4 {
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .product-card p {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .price-pill {
+            color: var(--neon-green);
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .buy-now-btn {
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            border: none;
+            color: #fff;
+            padding: 0.6rem 1.1rem;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        /* Floating WhatsApp Button */
+        .wa-float {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #25d366;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.6);
+            z-index: 1000;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Store Loading Animation -->
+    <div id="loading-screen">
+        <div class="splash-brand">
+            <span class="brand-first">HARRY</span>
+            <span class="brand-second">STORE</span>
+        </div>
+        <div class="splash-pill">
+            <span class="splash-dot"></span>
+            <span id="splash-status-text">Loading store...</span>
+        </div>
+    </div>
+
+    <!-- Sidebar Drawer -->
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+    <aside class="sidebar" id="sidebar">
+        <div>
+            <div class="sidebar-top">
+                <div class="brand-box">
+                    <div class="brand-icon">H</div>
+                    <div class="brand-title">HARRY<span>STORE</span></div>
+                </div>
+                <button class="close-sidebar" onclick="toggleMenu()"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="menu-label">User Menu</div>
+            <ul class="nav-list">
+                <li class="active" onclick="openPage('dashboard', this)"><i class="fas fa-th-large"></i> Dashboard</li>
+                <li onclick="openPage('buy-key', this)"><i class="fas fa-shopping-cart"></i> Buy Key</li>
+                <li onclick="openPage('history', this)"><i class="fas fa-history"></i> Purchase History</li>
+                <li onclick="openPage('transactions', this)"><i class="fas fa-exchange-alt"></i> Transactions</li>
+                <li onclick="openPage('deposit', this)"><i class="fas fa-wallet"></i> Deposit</li>
+                <li onclick="openPage('profile', this)"><i class="fas fa-user"></i> Profile</li>
+                <li onclick="openPage('support', this)"><i class="fas fa-life-ring"></i> Support</li>
+            </ul>
+        </div>
+
+        <div class="sidebar-footer">
+            <a href="https://whatsapp.com/channel/0029vb9VX8e77qVSaJh3C333" target="_blank" class="tg-btn-sidebar">
+                <i class="fab fa-whatsapp"></i> WHATSAPP CHANNEL <i class="fas fa-external-link-alt" style="font-size:0.7rem;"></i>
+            </a>
+            <a href="https://www.tiktok.com/@ebagwan?_r=1&_t=ZS-9CHLCK4oKnZ" target="_blank" class="tg-btn-sidebar">
+                <i class="fab fa-tiktok"></i> TIKTOK OFFICIAL <i class="fas fa-external-link-alt" style="font-size:0.7rem;"></i>
+            </a>
+            <button class="logout-btn" onclick="alert('Logged out from HARRY STORE')">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Top Header -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+            <a href="#" onclick="alert('Tutorial video coming soon!')" class="pill-btn pill-tutorial">
+                <i class="fas fa-play-circle"></i> TUTORIAL
+            </a>
+            <a href="https://whatsapp.com/channel/0029vb9VX8e77qVSaJh3C333" target="_blank" class="pill-btn pill-whatsapp">
+                <i class="fab fa-whatsapp"></i> CHANNEL
+            </a>
+        </div>
+        <div class="topbar-right">
+            <div class="icon-circle" onclick="alert('No new notifications')"><i class="far fa-bell"></i></div>
+            <div class="icon-circle" onclick="openPage('profile', document.querySelectorAll('.nav-list li')[5])"><i class="far fa-user"></i></div>
+        </div>
+    </header>
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboard" class="page-section active">
+
+            <!-- Available Balance Card -->
+            <div class="balance-card">
+                <div>
+                    <div class="balance-label">Your Available Balance</div>
+                    <div class="balance-value">PKR 0.00</div>
+                    <div class="role-row">
+                        Account Role: <span class="role-badge">USER</span>
+                    </div>
+                </div>
+                <div class="wallet-box">
+                    <i class="fas fa-wallet"></i>
+                </div>
+            </div>
+
+            <!-- Priority Notice Card -->
+            <div class="notice-card">
+                <div class="notice-left">
+                    <div class="notice-icon"><i class="fas fa-shield-alt"></i></div>
+                    <span>Keep 500+ balance for priority key dispatch & safety.</span>
+                </div>
+                <span class="active-badge">ACTIVE</span>
+            </div>
+
+            <!-- Community Card -->
+            <div class="community-card">
+                <h3>Resellers Community & Updates</h3>
+                <p>Official Announcements, Key Dumps & VIP Mod Menu Releases</p>
+                <a href="https://whatsapp.com/channel/0029vb9VX8e77qVSaJh3C333" target="_blank" class="tg-join-btn">JOIN WHATSAPP CHANNEL</a>
+                <a href="https://www.tiktok.com/@ebagwan?_r=1&_t=ZS-9CHLCK4oKnZ" target="_blank" class="tg-join-btn" style="margin-top: 0.6rem; border-color: var(--neon-cyan); color: var(--neon-cyan);">VISIT TIKTOK (@ebagwan)</a>
+            </div>
+
+            <!-- 4 Stats Tiles -->
+            <div class="grid-2">
+                <div class="stat-tile tile-blue">
+                    <div>
+                        <div class="stat-big">Rs. 0</div>
+                        <div class="stat-sub">TODAY SPENT</div>
+                    </div>
+                    <div class="stat-tag" style="color: var(--neon-blue);">LIVE ACCUMULATOR</div>
+                </div>
+
+                <div class="stat-tile tile-amber">
+                    <div>
+                        <div class="stat-big">0</div>
+                        <div class="stat-sub">KEYS ACQUIRED</div>
+                    </div>
+                    <div class="stat-tag" style="color: var(--neon-amber);">ORDERS COMPLETED</div>
+                </div>
+
+                <div class="stat-tile tile-cyan">
+                    <div>
+                        <div class="stat-big">99.9%</div>
+                        <div class="stat-sub">API DISPATCH</div>
+                    </div>
+                    <div class="stat-tag" style="color: var(--neon-cyan);">SYSTEM ONLINE</div>
+                </div>
+
+                <div class="stat-tile tile-green">
+                    <div>
+                        <div class="stat-big" style="font-size: 1.35rem;">VERIFIED</div>
+                        <div class="stat-sub">RESELLER TIER</div>
+                    </div>
+                    <div class="stat-tag" style="color: var(--neon-green);">AUTHENTICATED</div>
+                </div>
+            </div>
+
+            <!-- 4 Quick Action Tiles -->
+            <div class="grid-2">
+                <div class="action-tile tile-cyan" onclick="openPage('deposit', document.querySelectorAll('.nav-list li')[4])">
+                    <div class="action-icon" style="background: rgba(0,229,255,0.12); color: var(--neon-cyan);">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <div class="action-title">DEPOSIT</div>
+                </div>
+
+                <div class="action-tile tile-pink" onclick="openPage('buy-key', document.querySelectorAll('.nav-list li')[1])">
+                    <div class="action-icon" style="background: rgba(255,42,95,0.12); color: var(--neon-pink);">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="action-title">BUY KEYS</div>
+                </div>
+
+                <div class="action-tile tile-blue" onclick="openPage('history', document.querySelectorAll('.nav-list li')[2])">
+                    <div class="action-icon" style="background: rgba(59,130,246,0.12); color: var(--neon-blue);">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="action-title">KEY LOGS</div>
+                </div>
+
+                <div class="action-tile tile-amber" onclick="openPage('transactions', document.querySelectorAll('.nav-list li')[3])">
+                    <div class="action-icon" style="background: rgba(255,170,0,0.12); color: var(--neon-amber);">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="action-title">LEDGER</div>
+                </div>
+            </div>
+
+            <!-- Full Width Profile & API Settings Card -->
+            <div class="action-tile tile-purple full-action-tile" onclick="openPage('profile', document.querySelectorAll('.nav-list li')[5])">
+                <div class="action-icon" style="background: rgba(168,85,247,0.15); color: var(--neon-purple);">
+                    <i class="far fa-user-circle"></i>
+                </div>
+                <div class="action-title">PROFILE & API SETTINGS</div>
+            </div>
+
+        </div>
+
+        <!-- BUY KEY PAGE -->
+        <div id="buy-key" class="page-section">
+            <h3 style="margin-bottom: 1rem; color: var(--neon-cyan);">AVAILABLE PANELS & KEYS</h3>
+
+            <div class="product-card">
+                <div>
+                    <h4>DOLPHIN PANEL ROOT</h4>
+                    <p>Aim Silent, ESP Location, Main ID Safe</p>
+                    <span class="price-pill">1,400 PKR</span>
+                </div>
+                <button class="buy-now-btn" onclick="orderWA('Dolphin Panel Root - 1,400 PKR')">BUY NOW</button>
+            </div>
+
+            <div class="product-card">
+                <div>
+                    <h4>PHANTOM FF VIP</h4>
+                    <p>Aimbot Legit, Mod Menu Android / iOS</p>
+                    <span class="price-pill">1,200 PKR</span>
+                </div>
+                <button class="buy-now-btn" onclick="orderWA('Phantom FF VIP - 1,200 PKR')">BUY NOW</button>
+            </div>
+
+            <div class="product-card">
+                <div>
+                    <h4>CARROM AIM PRO</h4>
+                    <p>Auto Play, Long Lines, Indirect Shots</p>
+                    <span class="price-pill">800 PKR</span>
+                </div>
+                <button class="buy-now-btn" onclick="orderWA('Carrom Aim Pro - 800 PKR')">BUY NOW</button>
+            </div>
+
+            <div class="product-card">
+                <div>
+                    <h4>FF 1000 LIKES + GLORY BOT</h4>
+                    <p>Fast Delivery via UID Only</p>
+                    <span class="price-pill">350 PKR</span>
+                </div>
+                <button class="buy-now-btn" onclick="orderWA('FF 1000 Likes + Glory Bot - 350 PKR')">BUY NOW</button>
+            </div>
+        </div>
+
+        <!-- OTHER PAGES -->
+        <div id="history" class="page-section">
+            <div class="community-card">
+                <h3 style="color: var(--neon-blue);">KEY LOGS / PURCHASE HISTORY</h3>
+                <p>No keys purchased yet. Open "Buy Keys" to place your first order.</p>
+            </div>
+        </div>
+
+        <div id="transactions" class="page-section">
+            <div class="community-card">
+                <h3 style="color: var(--neon-amber);">TRANSACTIONS LEDGER</h3>
+                <p>No deposit or spend history recorded yet.</p>
+            </div>
+        </div>
+
+        <div id="deposit" class="page-section">
+            <div class="community-card">
+                <h3 style="color: var(--neon-cyan);">DEPOSIT FUNDS</h3>
+                <p>JazzCash & EasyPaisa supported. Send payment screenshot on WhatsApp to add balance.</p>
+                <a href="https://wa.me/923084427279" target="_blank" class="tg-join-btn" style="border-color: var(--neon-green); color: var(--neon-green);">CONTACT ON WHATSAPP</a>
+            </div>
+        </div>
+
+        <div id="profile" class="page-section">
+            <div class="community-card">
+                <h3 style="color: var(--neon-purple);">PROFILE & API SETTINGS</h3>
+                <p>Panel: HARRY STORE | Tier: Verified User | API Status: 99.9% Online</p>
+            </div>
+        </div>
+
+        <div id="support" class="page-section">
+            <div class="community-card">
+                <h3 style="color: var(--neon-green);">24/7 RESELLER SUPPORT</h3>
+                <p>Need help with keys or balance? Reach out directly via WhatsApp or TikTok.</p>
+                <a href="https://wa.me/923084427279" target="_blank" class="tg-join-btn">OPEN WHATSAPP SUPPORT</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/923084427279" target="_blank" class="wa-float">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script>
+        const WHATSAPP_NUMBER = "923084427279";
+        const CHANNEL_LINK = "https://whatsapp.com/channel/0029vb9VX8e77qVSaJh3C333";
+        const TIKTOK_LINK = "https://www.tiktok.com/@ebagwan?_r=1&_t=ZS-9CHLCK4oKnZ";
+
+        // Store loading animation (Loading store... -> INITIALIZING RESELLER SESSION...)
+        window.addEventListener('DOMContentLoaded', function() {
+            var statusEl = document.getElementById('splash-status-text');
+            setTimeout(function() {
+                if (statusEl) {
+                    statusEl.textContent = 'INITIALIZING RESELLER SESSION...';
+                    statusEl.style.textTransform = 'uppercase';
+                    statusEl.style.fontWeight = '700';
+                    statusEl.style.fontSize = '0.75rem';
+                    statusEl.style.letterSpacing = '1px';
+                }
+            }, 600);
+
+            setTimeout(function() {
+                var loader = document.getElementById('loading-screen');
+                if (loader) {
+                    loader.style.opacity = '0';
+                    setTimeout(function() { loader.style.display = 'none'; }, 350);
+                }
+            }, 1400);
+        });
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function openPage(id, el) {
+            document.querySelectorAll('.page-section').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+
+            if (el) {
+                document.querySelectorAll('.nav-list li').forEach(li => li.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            if (document.getElementById('sidebar').classList.contains('open')) {
+                toggleMenu();
+            }
+        }
+
+        function orderWA(item) {
+            let msg = "Hello HARRY STORE, I want to buy: " + item;
+            window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
+        }
+    </script>
+</body>
+  </html>
